@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل الفيديوهات - Video Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .video-info {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .video-preview {
+            display: flex;
+            gap: 20px;
+            align-items: start;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .thumbnail {
+            width: 200px;
+            border-radius: 10px;
+        }
+
+        .details {
+            flex: 1;
+        }
+
+        .details h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 100px;
+        }
+
+        .info-value {
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .video-preview {
+                flex-direction: column;
+            }
+            
+            .thumbnail {
+                width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎥 تحميل الفيديوهات</h1>
+            <p>حمّل فيديوهات من يوتيوب وتيك توك وانستجرام بسهولة</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>🔗 رابط الفيديو:</label>
+                <input type="text" id="videoUrl" placeholder="الصق رابط الفيديو هنا...">
+            </div>
+
+            <div class="input-group">
+                <label>📱 المنصة:</label>
+                <select id="platform">
+                    <option value="youtube">YouTube</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>🎬 الجودة:</label>
+                <select id="quality">
+                    <option value="best">أفضل جودة (Best)</option>
+                    <option value="1080p">1080p - Full HD</option>
+                    <option value="720p">720p - HD</option>
+                    <option value="480p">480p - SD</option>
+                    <option value="360p">360p - منخفضة</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-info" onclick="getVideoInfo()">📋 عرض المعلومات</button>
+                <button class="btn-download" onclick="downloadVideo()">⬇️ تحميل مباشر</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>جاري المعالجة...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+            <div class="success" id="success"></div>
+
+            <div class="video-info" id="videoInfo">
+                <div class="video-preview">
+                    <img id="thumbnail" class="thumbnail" alt="صورة الفيديو">
+                    <div class="details">
+                        <h3 id="videoTitle"></h3>
+                        <div class="info-item">
+                            <span class="info-label">⏱️ المدة:</span>
+                            <span class="info-value" id="duration"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">📦 الحجم:</span>
+                            <span class="info-value" id="filesize"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">👤 الناشر:</span>
+                            <span class="info-value" id="uploader"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">🎯 الجودة:</span>
+                            <span class="info-value" id="qualityInfo"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تغيير URL السيرفر حسب عنوان IP الخاص بك
+        const API_URL = 'http://localhost:5000';
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('videoInfo').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            hideLoading();
+        }
+
+        function showSuccess(message) {
+            const successEl = document.getElementById('success');
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+            hideLoading();
+        }
+
+        async function getVideoInfo() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const platform = document.getElementById('platform').value;
+            const quality = document.getElementById('quality').value;
+
+            if (!url) {
+                showError('⚠️ الرجاء إدخال رابط الفيديو');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_URL}/api/video-info`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, platform, quality })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                // عرض المعلومات
+                document.getElementById('thumbnail').src = data.thumbnail;
+                document.getElementById('videoTitle').textContent = data.title;
+                document.getElementById('duration').textContent = data.duration;
+                document.getElementById('filesize').textContent = data.filesize;
+                document.getElementById('uploader').textContent = data.uploader;
+                document.getElementById('qualityInfo').textContent = data.quality;
+
+                document.getElementById('videoInfo').style.display = 'block';
+                hideLoading();
+
+            } catch (error) {
+                showError('❌ حدث خطأ في الاتصال بالسيرفر: ' + error.message);
+            }
+        }
+
+        async function downloadVideo() {
+            const url = document.getElementById('videoUrl').value.trim();
+            const quality = document.getElementById('quality').value;
+
+            if (!url) {
+                showError('⚠️ الرجاء إدخال رابط الفيديو');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const downloadUrl = `${API_URL}/api/download?url=${encodeURIComponent(url)}&quality=${quality}`;
+                window.location.href = downloadUrl;
+                
+                setTimeout(() => {
+                    hideLoading();
+                    showSuccess('✅ بدأ التحميل! تحقق من مجلد التنزيلات');
+                }, 2000);
+
+            } catch (error) {
+                showError('❌ فشل التحميل: ' + error.message);
+            }
+        }
+
+        // Enter key support
+        document.getElementById('videoUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                getVideoInfo();
+            }
+        });
+    </script>
+</body>
+</html>
+
